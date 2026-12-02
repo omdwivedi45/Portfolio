@@ -1,106 +1,82 @@
 "use client";
 
-import { ReactNode } from "react";
 import { motion } from "framer-motion";
 
-interface StatusInfo {
-  label: string;
-  value: string;
-  highlight?: boolean;
+interface SectionHeaderProps {
+  index: string;
+  eyebrow: string;
+  title: string;
+  highlight: string;
+  description?: string;
+  align?: "left" | "center";
 }
 
-interface SectionHeaderProps {
-  badge: string;
-  title: string;
-  highlightTitle?: string;
-  description?: string;
-  icon?: ReactNode;
-  accentColor?: "purple" | "emerald" | "indigo" | "pink";
-  statusList?: StatusInfo[];
-}
+const ease = [0.22, 1, 0.36, 1] as const;
 
 export default function SectionHeader({
-  badge,
+  index,
+  eyebrow,
   title,
-  highlightTitle,
+  highlight,
   description,
-  accentColor = "purple",
-  statusList,
+  align = "left",
 }: SectionHeaderProps) {
-  const lineGradient =
-    accentColor === "emerald"
-      ? "from-emerald-500 to-transparent"
-      : accentColor === "pink"
-      ? "from-pink-500 to-transparent"
-      : accentColor === "indigo"
-      ? "from-indigo-500 to-transparent"
-      : "from-purple-500 to-transparent";
-
-  const textColor =
-    accentColor === "emerald"
-      ? "text-emerald-400"
-      : accentColor === "pink"
-      ? "text-pink-400"
-      : accentColor === "indigo"
-      ? "text-indigo-400"
-      : "text-purple-400";
+  const centered = align === "center";
+  const words = [
+    ...title.split(" ").map((w) => ({ w, hl: false })),
+    ...highlight.split(" ").map((w) => ({ w, hl: true })),
+  ];
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 sm:mb-16 md:mb-20 gap-6 md:gap-8">
-      {/* Left Title Box */}
+    <motion.div
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, margin: "-80px" }}
+      className={`mb-14 md:mb-20 ${centered ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}`}
+    >
       <motion.div
-        initial={{ opacity: 0, x: -30 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="max-w-3xl space-y-3"
+        variants={{ hidden: { opacity: 0, x: -12 }, show: { opacity: 1, x: 0, transition: { duration: 0.6, ease } } }}
+        className={`mb-5 flex items-center gap-3 ${centered ? "justify-center" : ""}`}
       >
-        {/* Decorative Bar & Badge */}
-        <div className="flex items-center gap-3">
-          <span className={`w-10 sm:w-14 h-[2px] bg-gradient-to-r ${lineGradient}`} />
-          <span className={`text-[10px] sm:text-xs font-bold ${textColor} tracking-[0.3em] uppercase font-tech`}>
-            {badge}
-          </span>
-        </div>
-
-        {/* Giant Tech Title */}
-        <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black font-tech text-white uppercase tracking-tighter leading-[0.95] break-words">
-          {title}{" "}
-          {highlightTitle && (
-            <span className="block sm:inline text-transparent bg-clip-text bg-gradient-to-r from-zinc-500 via-zinc-200 to-zinc-500 bg-300% animate-gradient">
-              {highlightTitle}
-            </span>
-          )}
-        </h2>
-
-        {/* Optional Description */}
-        {description && (
-          <p className="text-zinc-400 text-sm sm:text-base leading-relaxed max-w-xl font-medium pt-2">
-            {description}
-          </p>
-        )}
+        <span className="font-mono text-xs text-zinc-500">{index}</span>
+        <motion.span
+          variants={{ hidden: { scaleX: 0 }, show: { scaleX: 1, transition: { duration: 0.8, delay: 0.1, ease } } }}
+          className="h-px w-10 origin-left bg-gradient-to-r from-violet-400/70 to-transparent"
+        />
+        <span className="eyebrow">{eyebrow}</span>
       </motion.div>
 
-      {/* Right Status Widget (Rishabh Style Bar) */}
-      {statusList && statusList.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="text-zinc-500 font-bold text-[10px] sm:text-xs uppercase tracking-widest text-left lg:text-right border-l-2 lg:border-l-0 lg:border-r-2 border-white/10 pl-4 lg:pl-0 lg:pr-4 py-1 self-start lg:self-end shrink-0"
+      <h2
+        aria-label={`${title} ${highlight}`}
+        className="font-display text-4xl font-semibold leading-[1.1] tracking-tight text-white sm:text-5xl md:text-6xl"
+      >
+        {words.map(({ w, hl }, i) => (
+          <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.1em] align-bottom">
+            <motion.span
+              className={`inline-block ${hl ? "text-gradient" : ""}`}
+              variants={{
+                hidden: { y: "105%", opacity: 0 },
+                show: { y: "0%", opacity: 1, transition: { duration: 0.75, delay: 0.08 + i * 0.06, ease } },
+              }}
+            >
+              {w}
+            </motion.span>
+            {i < words.length - 1 && " "}
+          </span>
+        ))}
+      </h2>
+
+      {description && (
+        <motion.p
+          variants={{
+            hidden: { opacity: 0, y: 14 },
+            show: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.15 + words.length * 0.06, ease } },
+          }}
+          className={`mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 md:text-lg ${centered ? "mx-auto" : ""}`}
         >
-          {statusList.map((item, idx) => (
-            <p key={idx} className="leading-relaxed">
-              {item.label}:{" "}
-              <span className={item.highlight ? "text-emerald-400 font-bold" : "text-zinc-200"}>
-                {item.value}
-              </span>
-            </p>
-          ))}
-        </motion.div>
+          {description}
+        </motion.p>
       )}
-    </div>
+    </motion.div>
   );
 }
-

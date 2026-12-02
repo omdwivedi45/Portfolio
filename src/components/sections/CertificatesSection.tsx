@@ -3,156 +3,136 @@
 import { useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { Award, ShieldCheck, X, ZoomIn } from "lucide-react";
+import { Award, X, ZoomIn } from "lucide-react";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { CERTIFICATES } from "@/data/portfolioData";
-import { CertificateItem } from "@/types";
+import SpotlightCard from "@/components/ui/SpotlightCard";
+import Reveal from "@/components/ui/Reveal";
+import { CERTIFICATES, GALLERY_ITEMS } from "@/data/portfolioData";
+
+type Viewing = { src: string; title: string; sub: string } | null;
 
 export default function CertificatesSection() {
-  const [selectedCert, setSelectedCert] = useState<CertificateItem | null>(null);
+  const [viewing, setViewing] = useState<Viewing>(null);
 
   return (
-    <section
-      id="certifications"
-      className="py-32 relative bg-[#050505] overflow-hidden border-t border-white/5"
-    >
-      {/* Grid Background */}
-      <div className="absolute inset-0 bg-grid-pattern opacity-25 radial-mask pointer-events-none" />
-
-      <div className="container mx-auto px-4 sm:px-6 relative z-10">
+    <section id="certifications" className="section">
+      <div className="container-x">
         <SectionHeader
-          badge="ACCREDITATIONS // CERTIFICATES"
-          title="Verified"
-          highlightTitle="Credentials."
-          description="Official certificates from Deloitte, Tata Group, Microsoft, Cisco, Skill Nation, Titans Learning, and be10X."
-          accentColor="emerald"
-          statusList={[
-            { label: "Verification", value: "Verified Credentials", highlight: true },
-            { label: "Total Certificates", value: `${CERTIFICATES.length}` },
-          ]}
+          index="05"
+          eyebrow="Certifications & training"
+          title="Always"
+          highlight="learning."
         />
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {CERTIFICATES.map((cert, index) => (
-            <motion.div
-              key={cert.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.08 }}
-              className="p-6 rounded-2xl bg-zinc-900/40 border border-white/5 backdrop-blur-md hover:border-purple-500/40 transition-all duration-300 flex flex-col justify-between space-y-6 group relative"
-            >
-              <div className="space-y-4">
-                {/* Certificate Preview Image Box */}
-                <div
-                  onClick={() => setSelectedCert(cert)}
-                  className="relative aspect-[4/3] rounded-xl overflow-hidden bg-zinc-950 border border-white/10 cursor-pointer group/img"
-                >
-                  <Image
-                    src={cert.image}
-                    alt={cert.title}
-                    fill
-                    className="object-cover group-hover/img:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-zinc-950/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white text-xs font-tech">
-                    <ZoomIn className="w-4 h-4 text-purple-400" />
-                    <span>Click to Zoom</span>
-                  </div>
-                </div>
-
-                {/* Header Icon & Verification Pill */}
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-tech text-purple-400 uppercase tracking-wider">
-                    {cert.issuer}
-                  </span>
-                  <span className="flex items-center gap-1 text-[10px] font-tech px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                    <ShieldCheck className="w-3 h-3" />
-                    VERIFIED
-                  </span>
-                </div>
-
-                <div>
-                  <h3 className="text-base font-bold font-tech text-white group-hover:text-purple-300 transition-colors">
-                    {cert.title}
-                  </h3>
-                  {cert.date && (
-                    <span className="text-xs font-tech text-zinc-500 block mt-0.5">
-                      Issued: {cert.date}
-                    </span>
-                  )}
-                </div>
-
-                <p className="text-xs text-zinc-400 leading-relaxed font-sans">
-                  {cert.description}
-                </p>
-              </div>
-
-              {/* Skill Tags */}
-              <div className="space-y-3 pt-4 border-t border-white/5">
-                <div className="flex flex-wrap gap-1.5">
-                  {cert.skills.map((skill, sIdx) => (
-                    <span
-                      key={sIdx}
-                      className="text-[10px] font-tech px-2 py-0.5 rounded bg-zinc-950 text-zinc-300 border border-white/5"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {CERTIFICATES.map((c, i) => (
+            <Reveal key={c.id} delay={(i % 3) * 0.08} className="h-full">
+              <SpotlightCard className="h-full">
                 <button
-                  onClick={() => setSelectedCert(cert)}
-                  className="inline-flex items-center gap-2 text-xs font-tech text-purple-400 hover:text-purple-300 font-semibold"
+                  onClick={() => setViewing({ src: c.image, title: c.title, sub: c.issuer })}
+                  className="flex h-full w-full flex-col text-left"
                 >
-                  <ZoomIn className="w-3.5 h-3.5" />
-                  <span>Inspect Certificate Image</span>
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-t-3xl border-b border-white/[0.06] bg-white/[0.02]">
+                    <Image
+                      src={c.image}
+                      alt={c.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover object-top opacity-80 transition-all duration-700 group-hover:scale-105 group-hover:opacity-100"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-transparent to-transparent" />
+                    <span className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-black/50 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
+                      <ZoomIn className="h-4 w-4" />
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col p-6">
+                    <div className="flex items-center gap-2 text-xs text-violet-300">
+                      <Award className="h-3.5 w-3.5" />
+                      {c.issuer}
+                      {c.date && <span className="text-zinc-600">· {c.date}</span>}
+                    </div>
+                    <h3 className="mt-3 font-display text-lg font-semibold leading-snug text-white">{c.title}</h3>
+                    <p className="mt-2 text-sm text-zinc-400">{c.description}</p>
+                    <div className="mt-auto flex flex-wrap gap-1.5 pt-5">
+                      {c.skills.map((s) => (
+                        <span key={s} className="rounded-md border border-white/[0.07] bg-white/[0.03] px-2 py-0.5 text-[11px] text-zinc-400">
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </button>
-              </div>
-            </motion.div>
+              </SpotlightCard>
+            </Reveal>
+          ))}
+        </div>
+
+        {/* Gallery */}
+        <Reveal id="gallery" className="mb-8 mt-24">
+          <p className="eyebrow">Gallery</p>
+          <h3 className="mt-3 font-display text-3xl font-semibold tracking-tight text-white">Moments &amp; milestones</h3>
+        </Reveal>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {GALLERY_ITEMS.map((g, i) => (
+            <Reveal key={g.id} delay={i * 0.06}>
+              <button
+                onClick={() => setViewing({ src: g.image, title: g.title, sub: g.caption })}
+                className="group relative block aspect-[4/5] w-full overflow-hidden rounded-3xl border border-white/[0.08] bg-ink-900 text-left"
+              >
+                <Image
+                  src={g.image}
+                  alt={g.title}
+                  fill
+                  sizes="(max-width: 768px) 50vw, 25vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/20 to-transparent" />
+                <div className="absolute inset-x-4 bottom-4">
+                  <span className="rounded-full border border-white/15 bg-black/40 px-2.5 py-0.5 text-[10px] text-zinc-200 backdrop-blur">
+                    {g.category}
+                  </span>
+                  <p className="mt-2 font-display text-sm font-semibold text-white">{g.title}</p>
+                  <p className="text-xs text-zinc-400">{g.caption}</p>
+                </div>
+              </button>
+            </Reveal>
           ))}
         </div>
       </div>
 
-      {/* Lightbox Modal */}
       <AnimatePresence>
-        {selectedCert && (
+        {viewing && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 md:p-8 backdrop-blur-xl"
-            onClick={() => setSelectedCert(null)}
+            onClick={() => setViewing(null)}
+            className="fixed inset-0 z-[100] grid place-items-center bg-black/85 p-4 backdrop-blur-xl"
           >
-            <div
-              className="relative max-w-4xl w-full bg-zinc-900 border border-white/10 rounded-2xl overflow-hidden p-6 space-y-4"
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.97, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-4xl overflow-hidden rounded-3xl border border-white/10 bg-ink-900"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4 border-b border-white/[0.06] px-6 py-4">
                 <div>
-                  <h3 className="text-lg font-bold font-tech text-white">
-                    {selectedCert.title}
-                  </h3>
-                  <p className="text-xs font-tech text-purple-400">
-                    {selectedCert.issuer} — {selectedCert.date}
-                  </p>
+                  <p className="font-display font-semibold text-white">{viewing.title}</p>
+                  <p className="text-xs text-violet-300">{viewing.sub}</p>
                 </div>
                 <button
-                  onClick={() => setSelectedCert(null)}
-                  className="w-9 h-9 rounded-xl bg-zinc-800 flex items-center justify-center text-zinc-300 hover:text-white"
+                  onClick={() => setViewing(null)}
+                  className="grid h-10 w-10 place-items-center rounded-full bg-white/5 text-zinc-300 hover:text-white"
+                  aria-label="Close"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="h-5 w-5" />
                 </button>
               </div>
-
-              <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-zinc-950 border border-white/5">
-                <Image
-                  src={selectedCert.image}
-                  alt={selectedCert.title}
-                  fill
-                  className="object-contain"
-                />
+              <div className="relative h-[70vh] max-h-[640px] w-full bg-ink-950">
+                <Image src={viewing.src} alt={viewing.title} fill sizes="90vw" className="object-contain p-3" />
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

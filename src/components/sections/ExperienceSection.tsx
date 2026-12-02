@@ -1,226 +1,137 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import { Briefcase, Calendar, MapPin, ChevronDown, ChevronUp, Terminal, CheckCircle2, ZoomIn, X, Camera } from "lucide-react";
+import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
+import { MapPin, Calendar, ArrowUpRight, X } from "lucide-react";
 import SectionHeader from "@/components/ui/SectionHeader";
+import SpotlightCard from "@/components/ui/SpotlightCard";
+import Reveal from "@/components/ui/Reveal";
 import { EXPERIENCES } from "@/data/portfolioData";
-import { ExperienceItem } from "@/types";
 
 export default function ExperienceSection() {
-  const [expandedId, setExpandedId] = useState<string | null>(EXPERIENCES[0]?.id || null);
-  const [selectedPhoto, setSelectedPhoto] = useState<{ title: string; image: string } | null>(null);
-
-  const toggleExpand = (id: string) => {
-    setExpandedId(expandedId === id ? null : id);
-  };
+  const [photo, setPhoto] = useState<{ src: string; alt: string } | null>(null);
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: timelineRef, offset: ["start 75%", "end 60%"] });
+  const railScale = useSpring(scrollYProgress, { stiffness: 90, damping: 22 });
 
   return (
-    <section
-      id="experience"
-      className="py-32 relative bg-[#050505] overflow-hidden border-t border-white/5"
-    >
-      {/* Grid Pattern Mask */}
-      <div className="absolute inset-0 bg-grid-pattern opacity-20 radial-mask pointer-events-none" />
-
-      <div className="container mx-auto px-4 sm:px-6 relative z-10">
+    <section id="experience" className="section">
+      <div className="container-x">
         <SectionHeader
-          badge="ARCHITECTURE // LOG"
-          title="Career"
-          highlightTitle="Timeline."
-          description="Chronological log of professional experience, engineering impact, and workplace photos."
-          accentColor="indigo"
-          statusList={[
-            { label: "System Status", value: "Active Timeline", highlight: true },
-            { label: "Total Logs", value: `${EXPERIENCES.length} Roles` },
-          ]}
+          index="02"
+          eyebrow="Experience"
+          title="Where I've been"
+          highlight="building."
+          description="From client-facing roadmaps to shipping AI products for a Chartered Accountancy firm."
         />
 
-        {/* Timeline Container */}
-        <div className="relative max-w-4xl mx-auto">
-          {/* Vertical Central Connecting Line */}
-          <div className="absolute left-4 md:left-1/2 top-4 bottom-4 w-0.5 bg-gradient-to-b from-purple-500/50 via-indigo-500/20 to-transparent -translate-x-1/2 z-0 hidden md:block" />
+        <div ref={timelineRef} className="relative">
+          {/* timeline rail: faint track + gradient that draws in as you scroll */}
+          <div className="absolute left-[11px] top-2 bottom-2 w-px bg-white/[0.06] md:left-[calc(25%-1px)]" />
+          <motion.div
+            style={{ scaleY: railScale }}
+            className="absolute left-[11px] top-2 bottom-2 w-px origin-top bg-gradient-to-b from-violet-400 via-indigo-400 to-cyan-300 shadow-[0_0_12px_rgba(139,92,246,0.8)] md:left-[calc(25%-1px)]"
+          />
 
-          <div className="space-y-12 relative z-10">
-            {EXPERIENCES.map((exp, index) => {
-              const isExpanded = expandedId === exp.id;
+          <div className="space-y-10">
+            {EXPERIENCES.map((exp, idx) => (
+              <Reveal key={exp.id} delay={idx * 0.1}>
+                <div className="relative grid gap-6 pl-10 md:grid-cols-4 md:gap-10 md:pl-0">
+                  {/* node */}
+                  <span className="absolute left-0 top-2 grid h-[23px] w-[23px] place-items-center rounded-full border border-violet-400/50 bg-ink-950 md:left-[calc(25%-12px)]">
+                    <span className={`h-2 w-2 rounded-full ${exp.isCurrent ? "bg-emerald-400 shadow-[0_0_12px_#34d399]" : "bg-violet-400"}`} />
+                  </span>
 
-              return (
-                <motion.div
-                  key={exp.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="relative group"
-                >
-                  {/* Timeline Node Ring */}
-                  <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 top-6 w-8 h-8 rounded-full bg-zinc-950 border border-purple-500/40 items-center justify-center text-purple-400 z-20 shadow-lg shadow-purple-950/50 group-hover:scale-125 group-hover:border-purple-400 transition-all duration-300">
-                    <div className="w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse" />
-                  </div>
-
-                  {/* Card Main Container */}
-                  <div className="p-6 md:p-8 rounded-2xl bg-zinc-900/40 border border-white/5 backdrop-blur-md hover:border-purple-500/30 transition-all duration-300 shadow-xl space-y-6">
-                    {/* Top Row Header */}
-                    <div
-                      onClick={() => toggleExpand(exp.id)}
-                      className="flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer select-none"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-tech px-2.5 py-0.5 rounded-md bg-purple-500/10 text-purple-300 border border-purple-500/20">
-                            {exp.period}
-                          </span>
-                          {exp.isCurrent && (
-                            <span className="text-[10px] font-tech px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 uppercase">
-                              Current Role
-                            </span>
-                          )}
-                        </div>
-                        <h3 className="text-xl md:text-2xl font-bold font-tech text-white group-hover:text-purple-300 transition-colors">
-                          {exp.role}
-                        </h3>
-                        <div className="flex flex-wrap items-center gap-4 text-xs font-tech text-zinc-400">
-                          <span className="text-zinc-200 font-semibold">{exp.company}</span>
-                          <span className="flex items-center gap-1 text-zinc-500">
-                            <MapPin className="w-3.5 h-3.5" />
-                            {exp.location}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Expand / Collapse Button */}
-                      <button
-                        className="inline-flex items-center gap-2 text-xs font-tech text-purple-400 hover:text-purple-300 self-start md:self-auto bg-zinc-800/60 px-3 py-1.5 rounded-lg border border-white/5"
-                        aria-label="Expand Dossier"
-                      >
-                        <Terminal className="w-3.5 h-3.5" />
-                        <span>{isExpanded ? "Collapse Entry" : "Analyze Log Entry // Expand Dossier"}</span>
-                        {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                      </button>
-                    </div>
-
-                    {/* Summary Description */}
-                    <p className="text-zinc-300 text-sm leading-relaxed">
-                      {exp.description}
+                  {/* meta */}
+                  <div className="md:pr-10 md:text-right">
+                    <p className="flex items-center gap-2 font-mono text-xs text-zinc-400 md:justify-end">
+                      <Calendar className="h-3.5 w-3.5" /> {exp.period}
                     </p>
-
-                    {/* Optional Workplace Photo Preview Box */}
-                    {exp.image && (
-                      <div className="pt-2">
-                        <div
-                          onClick={() => setSelectedPhoto({ title: `${exp.company} — Workplace Photo`, image: exp.image! })}
-                          className="relative aspect-[16/10] sm:aspect-[16/9] max-w-md rounded-xl overflow-hidden bg-zinc-950 border border-white/10 cursor-pointer group/img shadow-xl"
-                        >
-                          <Image
-                            src={exp.image}
-                            alt={exp.company}
-                            fill
-                            className="object-cover object-center group-hover/img:scale-105 transition-transform duration-500"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent opacity-40" />
-                          <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs font-tech z-10">
-                            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-950/80 border border-white/10 backdrop-blur-md">
-                              <Camera className="w-3.5 h-3.5 text-purple-400" />
-                              <span>{exp.company} Workplace Photo</span>
-                            </span>
-                            <span className="flex items-center gap-1 text-[10px] text-purple-300">
-                              <ZoomIn className="w-3.5 h-3.5" /> Click to Zoom
-                            </span>
-                          </div>
-                        </div>
-                      </div>
+                    <p className="mt-2 flex items-center gap-2 text-sm text-zinc-500 md:justify-end">
+                      <MapPin className="h-3.5 w-3.5" /> {exp.location}
+                    </p>
+                    {exp.isCurrent && (
+                      <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" /> Current role
+                      </span>
                     )}
-
-                    {/* Expandable Achievements Details */}
-                    <AnimatePresence>
-                      {isExpanded && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.3 }}
-                          className="pt-4 border-t border-white/5 space-y-4 overflow-hidden"
-                        >
-                          <div className="space-y-2">
-                            <h4 className="text-xs font-tech font-bold uppercase tracking-wider text-purple-400">
-                              // Key Achievements & Impact
-                            </h4>
-                            <ul className="space-y-2 text-sm text-zinc-300">
-                              {exp.achievements.map((ach, i) => (
-                                <li key={i} className="flex items-start gap-2.5">
-                                  <CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
-                                  <span>{ach}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-
-                          {/* Skill Pills */}
-                          <div className="pt-2">
-                            <div className="flex flex-wrap gap-2">
-                              {exp.skills.map((skill, i) => (
-                                <span
-                                  key={i}
-                                  className="text-xs font-tech px-2.5 py-1 rounded-md bg-zinc-800 text-zinc-300 border border-white/5 hover:border-purple-500/30 transition-colors"
-                                >
-                                  {skill}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
                   </div>
-                </motion.div>
-              );
-            })}
+
+                  {/* card */}
+                  <div className="md:col-span-3">
+                    <SpotlightCard className="p-7 md:p-9">
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                          <h3 className="font-display text-2xl font-semibold tracking-tight text-white md:text-3xl">{exp.role}</h3>
+                          <p className="mt-1 text-base text-violet-300">{exp.company}</p>
+                        </div>
+                        {exp.image && (
+                          <button
+                            onClick={() => setPhoto({ src: exp.image!, alt: exp.company })}
+                            className="group/photo relative h-16 w-16 overflow-hidden rounded-2xl border border-white/10"
+                            aria-label={`View photo at ${exp.company}`}
+                          >
+                            <Image src={exp.image} alt={exp.company} fill sizes="64px" className="object-cover transition-transform duration-500 group-hover/photo:scale-110" />
+                            <span className="absolute inset-0 grid place-items-center bg-black/40 opacity-0 transition-opacity group-hover/photo:opacity-100">
+                              <ArrowUpRight className="h-4 w-4 text-white" />
+                            </span>
+                          </button>
+                        )}
+                      </div>
+
+                      <p className="mt-5 text-zinc-300">{exp.summary}</p>
+
+                      <ul className="mt-6 space-y-4">
+                        {exp.achievements.map((a, i) => (
+                          <li key={i} className="flex gap-4 text-[15px] leading-relaxed text-zinc-400">
+                            <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gradient-to-br from-violet-400 to-cyan-300" />
+                            <span>{a}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div className="mt-7 flex flex-wrap gap-2 border-t border-white/[0.06] pt-6">
+                        {exp.skills.map((s) => (
+                          <span key={s} className="chip">
+                            {s}
+                          </span>
+                        ))}
+                      </div>
+                    </SpotlightCard>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Workplace Photo Lightbox Modal */}
       <AnimatePresence>
-        {selectedPhoto && (
+        {photo && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 md:p-8 backdrop-blur-2xl"
-            onClick={() => setSelectedPhoto(null)}
+            onClick={() => setPhoto(null)}
+            className="fixed inset-0 z-[100] grid place-items-center bg-black/85 p-4 backdrop-blur-xl"
           >
-            <div
-              className="relative max-w-3xl w-full bg-zinc-950 border border-white/15 rounded-2xl overflow-hidden p-6 space-y-4 shadow-2xl"
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.97, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
+              className="relative h-[75vh] w-full max-w-3xl overflow-hidden rounded-3xl border border-white/10 bg-ink-900"
             >
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-base font-bold font-tech text-white">
-                    {selectedPhoto.title}
-                  </h3>
-                  <p className="text-xs font-tech text-purple-400">
-                    Mittsure Technologies Office — Relationship Manager Role
-                  </p>
-                </div>
-                <button
-                  onClick={() => setSelectedPhoto(null)}
-                  className="w-9 h-9 rounded-xl bg-zinc-800 flex items-center justify-center text-zinc-300 hover:text-white"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="relative h-[70vh] max-h-[650px] w-full rounded-xl overflow-hidden bg-zinc-950 border border-white/10 flex items-center justify-center">
-                <Image
-                  src={selectedPhoto.image}
-                  alt={selectedPhoto.title}
-                  fill
-                  className="object-contain p-2"
-                />
-              </div>
-            </div>
+              <Image src={photo.src} alt={photo.alt} fill sizes="90vw" className="object-contain" />
+              <button
+                onClick={() => setPhoto(null)}
+                className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-black/60 text-white"
+                aria-label="Close"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

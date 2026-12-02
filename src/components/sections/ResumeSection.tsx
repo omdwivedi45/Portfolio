@@ -1,196 +1,105 @@
-"use client";
-
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { FileText, Download, ExternalLink, ShieldCheck, FileCheck, ZoomIn, X, Eye } from "lucide-react";
+import { Download, ExternalLink, FileText, CheckCircle2 } from "lucide-react";
 import SectionHeader from "@/components/ui/SectionHeader";
-import NeonButton from "@/components/ui/NeonButton";
-import { USER_PROFILE } from "@/data/portfolioData";
+import SpotlightCard from "@/components/ui/SpotlightCard";
+import Reveal from "@/components/ui/Reveal";
+import { USER_PROFILE, EXPERIENCES, PROJECTS, SIDE_PROJECTS, CERTIFICATES } from "@/data/portfolioData";
 
 export default function ResumeSection() {
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const highlights = [
+    `${EXPERIENCES.length} roles — currently ${USER_PROFILE.currentRole.title} at ${USER_PROFILE.currentRole.company}`,
+    `${PROJECTS.length} production projects + ${SIDE_PROJECTS.length} academic & personal builds`,
+    "Generative AI, FastAPI backends, AWS operations & accounting domain",
+    `${USER_PROFILE.education.degree}, CSE (AI & ML) · ${USER_PROFILE.education.score}`,
+    `${CERTIFICATES.length} certifications & training programmes`,
+  ];
 
   return (
-    <section
-      id="resume"
-      className="py-32 relative bg-[#050505] overflow-hidden border-t border-white/5"
-    >
-      {/* Grid Background */}
-      <div className="absolute inset-0 bg-grid-pattern opacity-25 radial-mask pointer-events-none" />
-
-      <div className="container mx-auto px-4 sm:px-6 relative z-10">
+    <section id="resume" className="section">
+      <div className="container-x">
         <SectionHeader
-          badge="CREDENTIALS // DOSSIER"
-          title="Curriculum"
-          highlightTitle="Vitae."
-          description="View official curriculum vitae directly on screen or download the print-ready PDF."
-          accentColor="purple"
-          statusList={[
-            { label: "Status", value: "Verified PDF", highlight: true },
-            { label: "Format", value: "A4 Printable Document" },
-          ]}
+          index="06"
+          eyebrow="Resume"
+          title="Everything on"
+          highlight="one page."
+          description="Preview the latest version right here, or download the PDF."
         />
 
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="max-w-5xl mx-auto p-6 sm:p-8 rounded-2xl bg-zinc-900/40 border border-white/5 backdrop-blur-md hover:border-purple-500/30 transition-all duration-300 shadow-2xl relative overflow-hidden space-y-8"
-        >
-          {/* Top Banner Row */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-6 border-b border-white/5">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
-                <FileCheck className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="text-lg sm:text-xl font-bold font-tech text-white">
-                  Omprakash_Dwivedi_Resume.pdf
-                </h3>
-                <p className="text-xs font-tech text-zinc-400">
-                  Generative AI Engineer // B.Tech AI & ML // 2022–2026
-                </p>
-              </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-              <button
-                onClick={() => setIsPreviewOpen(true)}
-                className="inline-flex items-center gap-2 text-xs font-tech px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white border border-white/10 transition-all font-semibold"
-              >
-                <ZoomIn className="w-4 h-4 text-purple-400" />
-                <span>Maximize Screen</span>
-              </button>
-
-              <a
-                href={USER_PROFILE.resumeUrl}
-                download="Omprakash_Dwivedi_Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-xs font-tech px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg shadow-purple-950/40 transition-all font-bold uppercase tracking-wider"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download PDF</span>
-              </a>
-            </div>
-          </div>
-
-          {/* Document Specification Pills */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 font-tech text-xs">
-            <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-white/5 space-y-1">
-              <span className="text-zinc-500 block text-[10px]">FILE_TYPE</span>
-              <span className="text-white font-bold">PDF / Vector</span>
-            </div>
-            <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-white/5 space-y-1">
-              <span className="text-zinc-500 block text-[10px]">FILE_SIZE</span>
-              <span className="text-purple-300 font-bold">67.6 KB</span>
-            </div>
-            <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-white/5 space-y-1">
-              <span className="text-zinc-500 block text-[10px]">VERIFICATION</span>
-              <span className="text-emerald-400 font-bold flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                VERIFIED_2026
-              </span>
-            </div>
-            <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-white/5 space-y-1">
-              <span className="text-zinc-500 block text-[10px]">CANDIDATE</span>
-              <span className="text-zinc-300 font-bold">Omprakash Dwivedi</span>
-            </div>
-          </div>
-
-          {/* PDF Visualizer Frame Box */}
-          <div className="relative w-full rounded-2xl bg-zinc-950 border border-white/10 overflow-hidden shadow-2xl">
-            {/* Window Top Controls Bar */}
-            <div className="flex items-center justify-between px-4 py-3 bg-zinc-900 border-b border-white/10 text-xs font-tech text-zinc-400">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-red-500/80" />
-                <span className="w-3 h-3 rounded-full bg-yellow-500/80" />
-                <span className="w-3 h-3 rounded-full bg-emerald-500/80" />
-                <span className="ml-2 text-zinc-300 font-bold flex items-center gap-1.5">
-                  <Eye className="w-4 h-4 text-purple-400" />
-                  PDF_DOCUMENT_VIEWER // RESUME.PDF
+        <div className="grid gap-6 lg:grid-cols-12">
+          <Reveal className="lg:col-span-4">
+            <SpotlightCard className="h-full p-8">
+              <div className="flex h-full flex-col">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 to-cyan-400 text-white shadow-[0_0_30px_-6px_rgba(139,92,246,0.8)]">
+                  <FileText className="h-5 w-5" />
                 </span>
-              </div>
-              <a
-                href={USER_PROFILE.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-purple-300 transition-colors flex items-center gap-1"
-              >
-                <span>Open in New Tab</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
+                <h3 className="mt-6 font-display text-2xl font-semibold text-white">{USER_PROFILE.name}</h3>
+                <p className="mt-1 text-sm text-zinc-400">{USER_PROFILE.tagline}</p>
 
-            {/* Embedded Native PDF Viewer */}
-            <div className="w-full relative min-h-[500px] sm:min-h-[700px] bg-zinc-900 flex items-center justify-center">
-              <iframe
-                src={`${USER_PROFILE.resumeUrl}#toolbar=0&navpanes=0`}
-                className="w-full h-[500px] sm:h-[700px] border-none"
-                title="Omprakash Dwivedi Resume Preview"
-              />
-            </div>
-          </div>
-        </motion.div>
-      </div>
+                <ul className="mt-8 space-y-3.5">
+                  {highlights.map((h) => (
+                    <li key={h} className="flex gap-3 text-sm text-zinc-300">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" />
+                      {h}
+                    </li>
+                  ))}
+                </ul>
 
-      {/* Maximize Lightbox Modal */}
-      <AnimatePresence>
-        {isPreviewOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 md:p-8 backdrop-blur-2xl"
-            onClick={() => setIsPreviewOpen(false)}
-          >
-            <div
-              className="relative max-w-5xl w-full h-[90vh] bg-zinc-950 border border-white/15 rounded-2xl overflow-hidden flex flex-col shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between p-4 bg-zinc-900 border-b border-white/10">
-                <div className="flex items-center gap-3">
-                  <FileText className="w-5 h-5 text-purple-400" />
-                  <div>
-                    <h3 className="text-sm font-bold font-tech text-white">
-                      Omprakash Dwivedi — Official Resume
-                    </h3>
-                    <p className="text-[11px] font-tech text-zinc-400">
-                      Print & PDF Viewer Mode
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
+                <div className="mt-auto flex flex-col gap-3 pt-10">
                   <a
                     href={USER_PROFILE.resumeUrl}
-                    download="Omprakash_Dwivedi_Resume.pdf"
-                    className="flex items-center gap-1.5 text-xs font-tech px-3 py-1.5 rounded-lg bg-purple-600 text-white font-bold"
+                    download={USER_PROFILE.resumeFileName}
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-zinc-950 transition-shadow hover:shadow-[0_0_36px_-6px_rgba(167,139,250,0.85)]"
                   >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Download</span>
+                    <Download className="h-4 w-4" /> Download PDF
                   </a>
-                  <button
-                    onClick={() => setIsPreviewOpen(false)}
-                    className="w-8 h-8 rounded-lg bg-zinc-800 flex items-center justify-center text-zinc-300 hover:text-white"
+                  <a
+                    href={USER_PROFILE.resumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-6 py-3 text-sm text-zinc-100 transition-colors hover:border-violet-400/50"
                   >
-                    <X className="w-5 h-5" />
-                  </button>
+                    <ExternalLink className="h-4 w-4" /> Open in new tab
+                  </a>
                 </div>
               </div>
+            </SpotlightCard>
+          </Reveal>
 
-              <div className="flex-1 w-full bg-zinc-900">
-                <iframe
-                  src={USER_PROFILE.resumeUrl}
-                  className="w-full h-full border-none"
-                  title="Omprakash Dwivedi Full Resume"
-                />
+          <Reveal delay={0.1} className="lg:col-span-8">
+            <div className="surface overflow-hidden p-2">
+              <div className="flex items-center justify-between px-4 py-2.5">
+                <div className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+                </div>
+                <span className="truncate font-mono text-[11px] text-zinc-500">{USER_PROFILE.resumeFileName}</span>
+                <span className="w-12" />
               </div>
+              <object
+                data={`${USER_PROFILE.resumeUrl}#view=FitH&toolbar=0&navpanes=0`}
+                type="application/pdf"
+                className="h-[620px] w-full rounded-2xl bg-white md:h-[780px]"
+                aria-label="Resume preview"
+              >
+                <div className="grid h-[420px] place-items-center rounded-2xl bg-ink-900 p-8 text-center">
+                  <div>
+                    <FileText className="mx-auto h-10 w-10 text-violet-300" />
+                    <p className="mt-4 text-zinc-300">Inline preview isn&apos;t supported on this device.</p>
+                    <a
+                      href={USER_PROFILE.resumeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-zinc-950"
+                    >
+                      <ExternalLink className="h-4 w-4" /> Open resume
+                    </a>
+                  </div>
+                </div>
+              </object>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </Reveal>
+        </div>
+      </div>
     </section>
   );
 }

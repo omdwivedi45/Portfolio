@@ -1,176 +1,168 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Home,
-  User,
-  BriefcaseBusiness,
-  Cpu,
-  Trophy,
-  Rocket,
-  Award,
-  Camera,
-  Mail,
-  Menu,
-  X
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
+import { Menu, X, Download } from "lucide-react";
+import { USER_PROFILE } from "@/data/portfolioData";
 
 const NAV_ITEMS = [
-  { id: "home", num: "01", label: "HOME", icon: Home },
-  { id: "about", num: "02", label: "ABOUT", icon: User },
-  { id: "experience", num: "03", label: "EXPERIENCE", icon: BriefcaseBusiness },
-  { id: "skills", num: "04", label: "SKILLS", icon: Cpu },
-  { id: "milestones", num: "05", label: "MILESTONES", icon: Trophy },
-  { id: "projects", num: "06", label: "PROJECTS", icon: Rocket },
-  { id: "certifications", num: "07", label: "CERTIFICATIONS", icon: Award },
-  { id: "gallery", num: "08", label: "GALLERY", icon: Camera },
-  { id: "contact", num: "09", label: "CONTACT", icon: Mail },
+  { id: "about", label: "About" },
+  { id: "experience", label: "Experience" },
+  { id: "projects", label: "Projects" },
+  { id: "skills", label: "Skills" },
+  { id: "certifications", label: "Certifications" },
+  { id: "resume", label: "Resume" },
+  { id: "contact", label: "Contact" },
 ];
 
 export default function Navbar() {
-  const [activeSection, setActiveSection] = useState("home");
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+  const [active, setActive] = useState("");
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24, restDelta: 0.001 });
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-
-      const sections = NAV_ITEMS.map((item) => document.getElementById(item.id));
-      const scrollPos = window.scrollY + 220;
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const section = sections[i];
-        if (section && section.offsetTop <= scrollPos) {
-          setActiveSection(NAV_ITEMS[i].id);
-          break;
-        }
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const scrollToSection = (id: string) => {
-    setActiveSection(id);
-    setMobileMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  useEffect(() => {
+    if (!onHome) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(e.target.id);
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    ["home", ...NAV_ITEMS.map((n) => n.id)].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [onHome]);
+
+  const href = (id: string) => (onHome ? `#${id}` : `/#${id}`);
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-[#050505]/95 backdrop-blur-xl border-b border-white/10 py-2.5 shadow-2xl"
-          : "bg-transparent py-4"
-      }`}
-    >
-      <div className="container mx-auto px-4 sm:px-6 flex items-center justify-between gap-3">
-        
-        {/* Left Monogram Brand Logo */}
-        <button
-          onClick={() => scrollToSection("home")}
-          className="flex items-center gap-2 group text-left shrink-0 select-none z-10"
+    <>
+      <motion.div
+        aria-hidden
+        style={{ scaleX: progress }}
+        className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-gradient-to-r from-violet-500 via-indigo-400 to-cyan-300"
+      />
+      <motion.header
+        initial={{ y: -40, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4"
+      >
+        <nav
+          className={`flex w-full max-w-6xl items-center justify-between gap-4 rounded-full border px-3 py-2 transition-all duration-500 ${
+            scrolled
+              ? "border-white/10 bg-ink-900/70 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+              : "border-transparent bg-transparent"
+          }`}
         >
-          <div className="w-8 h-8 rounded-xl bg-zinc-900 border border-white/15 flex items-center justify-center text-white font-tech font-black text-base group-hover:border-purple-500/60 group-hover:scale-105 transition-all shadow-md">
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-400">O.</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-sm sm:text-base font-black tracking-tight font-tech text-white uppercase group-hover:text-purple-300 transition-colors">
-              OMPRAKASH<span className="text-purple-500">.</span>
+          <a href={href("home")} className="flex items-center gap-2.5 pl-2" aria-label="Home">
+            <span className="relative grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-violet-500 via-indigo-500 to-cyan-400 font-display text-sm font-bold text-white shadow-[0_0_24px_-4px_rgba(139,92,246,0.8)]">
+              OD
             </span>
+            <span className="hidden font-display text-sm font-semibold tracking-tight text-white sm:block">
+              Omprakash<span className="text-zinc-500">.dev</span>
+            </span>
+          </a>
+
+          <ul className="hidden items-center gap-1 lg:flex">
+            {NAV_ITEMS.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={href(item.id)}
+                  className={`relative block rounded-full px-3.5 py-2 text-[13px] transition-colors ${
+                    active === item.id ? "text-white" : "text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  {active === item.id && (
+                    <motion.span
+                      layoutId="nav-pill"
+                      className="absolute inset-0 -z-10 rounded-full border border-white/10 bg-white/[0.07]"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex items-center gap-2">
+            <a
+              href={USER_PROFILE.resumeUrl}
+              download={USER_PROFILE.resumeFileName}
+              className="hidden items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-medium text-zinc-950 transition-all hover:shadow-[0_0_30px_-6px_rgba(167,139,250,0.8)] sm:inline-flex"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Resume
+            </a>
+            <button
+              onClick={() => setOpen((v) => !v)}
+              className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-200 lg:hidden"
+              aria-label="Toggle menu"
+            >
+              {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
           </div>
-        </button>
-
-        {/* Desktop Navigation Header Pill Bar (No Scrollbar/Slider, Clean Single Row) */}
-        <nav className="hidden lg:flex items-center gap-0.5 p-1 rounded-2xl bg-zinc-950/90 border border-white/10 backdrop-blur-xl shadow-2xl shrink-0">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeSection === item.id;
-
-            return (
-              <button
-                key={item.id}
-                onClick={() => scrollToSection(item.id)}
-                className={`relative flex items-center gap-1 px-2 lg:px-2.5 py-1.5 rounded-xl text-[10px] lg:text-[11px] font-tech font-bold tracking-wider transition-all duration-300 select-none whitespace-nowrap ${
-                  isActive
-                    ? "text-white"
-                    : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/60"
-                }`}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="activeNavTab"
-                    className="absolute inset-0 bg-zinc-800/95 border border-white/15 rounded-xl -z-10 shadow-lg shadow-purple-950/40"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                )}
-                <span className="text-[9px] font-mono text-zinc-500 font-normal">
-                  {item.num}
-                </span>
-                <Icon className={`w-3.5 h-3.5 ${isActive ? "text-purple-400" : "text-zinc-400"}`} />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
         </nav>
+      </motion.header>
 
-        {/* Right Status Badge & Mobile Toggle */}
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900/80 border border-purple-500/30 text-purple-300 text-[11px] font-tech backdrop-blur-md">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]" />
-            <span className="uppercase font-bold tracking-wider">SYSTEM ONLINE</span>
-          </div>
-
-          {/* Mobile Hamburger Toggle (Visible on screens < 1024px) */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden w-9 h-9 rounded-xl bg-zinc-900 border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white"
-            aria-label="Toggle Navigation"
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Drawer (For screens < 1024px) */}
       <AnimatePresence>
-        {mobileMenuOpen && (
+        {open && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-[#050505]/95 border-b border-white/10 backdrop-blur-xl overflow-hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-40 bg-ink-950/90 backdrop-blur-2xl lg:hidden"
+            onClick={() => setOpen(false)}
           >
-            <div className="container mx-auto px-4 py-6 grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeSection === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => scrollToSection(item.id)}
-                    className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-tech font-bold tracking-wider transition-all ${
-                      isActive
-                        ? "bg-purple-600/20 text-purple-300 border border-purple-500/30"
-                        : "text-zinc-400 hover:bg-zinc-900 hover:text-white border border-transparent"
-                    }`}
+            <motion.ul
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 10, opacity: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="flex h-full flex-col justify-center gap-2 px-8"
+            >
+              {NAV_ITEMS.map((item, i) => (
+                <li key={item.id}>
+                  <a
+                    href={href(item.id)}
+                    onClick={() => setOpen(false)}
+                    className="flex items-baseline gap-4 py-2 font-display text-4xl font-semibold tracking-tight text-zinc-200 hover:text-white"
                   >
-                    <span className="text-[9px] font-mono text-zinc-500">{item.num}</span>
-                    <Icon className="w-4 h-4 text-purple-400 shrink-0" />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+                    <span className="font-mono text-xs text-violet-400">0{i + 1}</span>
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+              <li className="pt-6">
+                <a
+                  href={USER_PROFILE.resumeUrl}
+                  download={USER_PROFILE.resumeFileName}
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-medium text-zinc-950"
+                >
+                  <Download className="h-4 w-4" /> Download Resume
+                </a>
+              </li>
+            </motion.ul>
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }

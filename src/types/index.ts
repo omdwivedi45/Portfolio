@@ -1,7 +1,7 @@
 export interface SocialLink {
   name: string;
   url: string;
-  icon: string;
+  icon: "Github" | "Linkedin" | "Mail" | "Phone" | "Globe";
 }
 
 export interface EducationItem {
@@ -9,39 +9,48 @@ export interface EducationItem {
   field: string;
   institution: string;
   period: string;
+  score: string;
+}
+
+export interface Metric {
+  value: number;
+  prefix?: string;
+  suffix?: string;
+  decimals?: number;
+  label: string;
+  detail: string;
 }
 
 export interface UserProfile {
   name: string;
+  firstName: string;
   title: string;
+  roles: string[];
+  headline: string;
   tagline: string;
-  heading: string;
-  subtitle: string;
-  statusBadge: string;
-  bio: string[];
+  summary: string[];
+  currentRole: { title: string; company: string; since: string };
   education: EducationItem;
-  careerObjective: string;
   location: string;
   email: string;
   phone: string;
   github: string;
   linkedin: string;
+  portfolio: string;
   avatarUrl: string;
   resumeUrl: string;
-  stats: {
-    label: string;
-    value: string;
-    subtext: string;
-  }[];
+  resumeFileName: string;
+  metrics: Metric[];
+  focusAreas: { title: string; description: string; icon: string }[];
 }
 
 export interface ExperienceItem {
   id: string;
   role: string;
   company: string;
-  location?: string;
-  period?: string;
-  description: string;
+  location: string;
+  period: string;
+  summary: string;
   achievements: string[];
   skills: string[];
   image?: string;
@@ -52,36 +61,42 @@ export interface SkillCategory {
   id: string;
   title: string;
   icon: string;
-  description: string;
-  skills: {
-    name: string;
-    level?: string;
-    icon?: string;
-    featured?: boolean;
-  }[];
+  skills: string[];
 }
 
-export interface MilestoneItem {
-  id: string;
-  title: string;
-  icon: string;
-  category: string;
+export interface ProjectMetric {
+  value: string;
+  label: string;
 }
 
 export interface Project {
   id: string;
+  index: string;
   title: string;
+  subtitle: string;
   category: string;
-  description: string;
-  longDescription: string;
-  image: string;
+  icon: string;
+  accent: "violet" | "cyan" | "emerald";
+  problem: string;
+  execution: string;
+  impact: string;
+  metrics: ProjectMetric[];
   tags: string[];
   liveUrl?: string;
   githubUrl?: string;
   role: string;
   year: string;
-  featured: boolean;
-  architectureHighlights: string[];
+  status: string;
+}
+
+export interface SideProject {
+  id: string;
+  title: string;
+  stack: string[];
+  description: string;
+  icon: string;
+  liveUrl?: string;
+  githubUrl?: string;
 }
 
 export interface CertificateItem {
@@ -89,8 +104,6 @@ export interface CertificateItem {
   title: string;
   issuer: string;
   date?: string;
-  credentialId?: string;
-  credentialUrl?: string;
   image: string;
   skills: string[];
   description: string;

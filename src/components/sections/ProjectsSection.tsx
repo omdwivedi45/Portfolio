@@ -1,329 +1,160 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import { ExternalLink, Github, ArrowRight, Sparkles, X, Play, RefreshCw, Maximize2, Monitor, Activity } from "lucide-react";
+import { ArrowUpRight, Github, ExternalLink } from "lucide-react";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { PROJECTS } from "@/data/portfolioData";
-import { Project } from "@/types";
+import SpotlightCard from "@/components/ui/SpotlightCard";
+import Reveal from "@/components/ui/Reveal";
+import Icon from "@/components/ui/Icon";
+import ProjectVisual from "@/components/ui/ProjectVisual";
+import { PROJECTS, SIDE_PROJECTS } from "@/data/portfolioData";
+
+const ACCENTS = {
+  violet: { text: "text-violet-300", bg: "bg-violet-500/10", border: "border-violet-400/25", glow: "rgba(139,92,246,0.16)" },
+  cyan: { text: "text-cyan-300", bg: "bg-cyan-400/10", border: "border-cyan-400/25", glow: "rgba(34,211,238,0.13)" },
+  emerald: { text: "text-emerald-300", bg: "bg-emerald-400/10", border: "border-emerald-400/25", glow: "rgba(52,211,153,0.13)" },
+};
 
 export default function ProjectsSection() {
-  const [activeLiveProject, setActiveLiveProject] = useState<Project | null>(null);
-  const [liveCardIds, setLiveCardIds] = useState<Record<string, boolean>>({
-    "data-analyst-portfolio": true,
-    "netflix-analytics": true,
-    "splitfare": true,
-  });
-  const [iframeKey, setIframeKey] = useState(0);
-
-  const toggleCardLiveView = (id: string) => {
-    setLiveCardIds((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
-  };
-
   return (
-    <section
-      id="projects"
-      className="py-32 relative bg-[#050505] overflow-hidden border-t border-white/5"
-    >
-      {/* Grid Background Mask */}
-      <div className="absolute inset-0 bg-grid-pattern opacity-25 radial-mask pointer-events-none" />
-
-      <div className="container mx-auto px-4 sm:px-6 relative z-10">
+    <section id="projects" className="section">
+      <div className="container-x">
         <SectionHeader
-          badge="SHOWCASE // ARCHIVE"
-          title="Featured"
-          highlightTitle="Works."
-          description="Curated data analysis projects, enterprise BI dashboards, and interactive analytics applications."
-          accentColor="purple"
-          statusList={[
-            { label: "System Status", value: "Online", highlight: true },
-            { label: "Selection", value: "Premium" },
-            { label: "Total Archives", value: `${PROJECTS.length}` },
-          ]}
+          index="03"
+          eyebrow="Key projects"
+          title="Products shipped,"
+          highlight="problems solved."
+          description="Production systems built at Finbook Advisors — each one framed by the business problem, how it was built, and the measurable impact."
         />
 
-        <div className="grid md:grid-cols-2 gap-8">
-          {PROJECTS.map((project, index) => {
-            const isCardLive = project.liveUrl && liveCardIds[project.id];
-
+        <div className="space-y-8">
+          {PROJECTS.map((p, i) => {
+            const a = ACCENTS[p.accent];
+            const flip = i % 2 === 1;
             return (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="group relative flex flex-col rounded-2xl bg-zinc-900/40 border border-white/5 overflow-hidden transition-all duration-500 hover:border-purple-500/40 hover:shadow-2xl hover:shadow-purple-950/20 backdrop-blur-md"
-              >
-                {/* Interactive Card Header Container */}
-                <div className="relative aspect-[16/9] overflow-hidden bg-zinc-950 border-b border-white/5 group/image">
-                  {isCardLive ? (
-                    /* Live Embedded Web Dashboard Stream inside Card */
-                    <div className="w-full h-full relative bg-zinc-950 flex flex-col">
-                      {/* Top Cyber Browser Bar */}
-                      <div className="z-20 flex items-center justify-between px-3 py-1.5 bg-zinc-900/95 border-b border-white/10 text-[10px] font-tech text-zinc-300 backdrop-blur-md">
-                        <div className="flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                          <span className="text-emerald-400 font-bold uppercase tracking-wider flex items-center gap-1">
-                            <Activity className="w-3 h-3 text-emerald-400" />
-                            LIVE INTERACTIVE DASHBOARD STREAM
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => toggleCardLiveView(project.id)}
-                            className="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-white/10 transition-colors text-[10px]"
-                          >
-                            📷 Static Cover
-                          </button>
-                          <button
-                            onClick={() => setActiveLiveProject(project)}
-                            className="px-2 py-0.5 rounded bg-purple-600/80 hover:bg-purple-600 text-white font-semibold flex items-center gap-1 transition-colors text-[10px]"
-                          >
-                            <Maximize2 className="w-2.5 h-2.5" />
-                            <span>Expand</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Live Web App iframe */}
-                      <iframe
-                        src={project.liveUrl}
-                        className="w-full flex-grow border-0 pointer-events-auto"
-                        title={`${project.title} Card Live View`}
-                        allowFullScreen
-                      />
-                    </div>
-                  ) : (
-                    /* Cover Image View with Dynamic Analytics Overlay */
-                    <>
-                      <Image
-                        src={project.image}
-                        alt={project.title}
-                        fill
-                        className="object-cover opacity-80 group-hover/image:opacity-100 group-hover/image:scale-105 transition-all duration-700"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/30 to-transparent opacity-90" />
-
-                      {/* Top Badges */}
-                      <div className="absolute top-4 left-4 z-10 flex flex-wrap items-center gap-2">
-                        <span className="px-3 py-1 rounded-full bg-zinc-950/80 border border-white/10 text-[10px] font-tech text-purple-300 backdrop-blur-md uppercase">
-                          {project.category}
+              <Reveal key={p.id}>
+                <SpotlightCard className="p-5 md:p-8" glow={a.glow}>
+                  <div className="grid items-stretch gap-8 lg:grid-cols-2 lg:gap-12">
+                    <div className={`flex flex-col ${flip ? "lg:order-2" : ""}`}>
+                      <div className="flex items-center gap-3">
+                        <span className={`grid h-11 w-11 place-items-center rounded-xl border ${a.border} ${a.bg} ${a.text}`}>
+                          <Icon name={p.icon} className="h-5 w-5" />
                         </span>
-                        {project.featured && (
-                          <span className="px-2.5 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-[10px] font-tech text-purple-300 flex items-center gap-1 backdrop-blur-md">
-                            <Sparkles className="w-3 h-3 text-purple-400" />
-                            FEATURED
-                          </span>
-                        )}
-                        {project.liveUrl && (
-                          <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-tech text-emerald-300 flex items-center gap-1 backdrop-blur-md">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                            LIVE INTERACTIVE
-                          </span>
-                        )}
-                      </div>
-
-                      {/* External Action Links Overlay */}
-                      <div className="absolute top-4 right-4 z-10 flex items-center gap-2 opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        {project.githubUrl && (
-                          <a
-                            href={project.githubUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="w-9 h-9 rounded-xl bg-zinc-950/90 border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white hover:border-purple-500/40 backdrop-blur-md transition-all"
-                            title="View Source Code"
-                          >
-                            <Github className="w-4 h-4" />
-                          </a>
-                        )}
-                        {project.liveUrl && (
-                          <a
-                            href={project.liveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="w-9 h-9 rounded-xl bg-purple-600/90 border border-purple-400/40 flex items-center justify-center text-white backdrop-blur-md hover:scale-105 transition-all shadow-lg shadow-purple-950/50"
-                            title="Open Live Dashboard"
-                          >
-                            <ExternalLink className="w-4 h-4" />
-                          </a>
-                        )}
-                      </div>
-
-                      {/* Cyber Interactive Hover CTA Overlay */}
-                      {project.liveUrl && (
-                        <div className="absolute inset-0 z-10 bg-purple-950/30 backdrop-blur-[2px] opacity-0 group-hover/image:opacity-100 transition-all duration-300 flex items-center justify-center gap-3 p-4">
-                          <button
-                            onClick={() => toggleCardLiveView(project.id)}
-                            className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-tech text-xs font-bold shadow-xl border border-purple-400/40 backdrop-blur-md hover:scale-105 transition-all flex items-center gap-2"
-                          >
-                            <Monitor className="w-4 h-4" />
-                            <span>Load Live Interactive Dashboard</span>
-                          </button>
+                        <div className="font-mono text-xs text-zinc-500">
+                          <span className={a.text}>{p.index}</span> / {p.category}
                         </div>
-                      )}
-                    </>
-                  )}
-                </div>
+                      </div>
 
-                {/* Card Body Details */}
-                <div className="p-6 md:p-8 flex flex-col justify-between flex-grow space-y-6">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-xs font-tech text-zinc-500">
-                      <span>ROLE: {project.role}</span>
-                      <span>YEAR: {project.year}</span>
-                    </div>
+                      <h3 className="mt-6 font-display text-3xl font-semibold tracking-tight text-white md:text-4xl">{p.title}</h3>
+                      <p className="mt-1 text-lg text-zinc-400">{p.subtitle}</p>
 
-                    <h3 className="text-xl md:text-2xl font-bold font-tech text-white group-hover:text-purple-300 transition-colors">
-                      {project.title}
-                    </h3>
+                      <div className="mt-6 space-y-4 text-[15px] leading-relaxed">
+                        <div>
+                          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Problem</p>
+                          <p className="mt-1 text-zinc-300">{p.problem}</p>
+                        </div>
+                        <div>
+                          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Impact</p>
+                          <p className="mt-1 text-zinc-300">{p.impact}</p>
+                        </div>
+                      </div>
 
-                    <p className="text-xs md:text-sm text-zinc-400 leading-relaxed line-clamp-3">
-                      {project.description}
-                    </p>
-                  </div>
+                      <div className="mt-6 grid grid-cols-3 gap-2">
+                        {p.metrics.map((m) => (
+                          <div key={m.label} className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+                            <p className={`font-display text-lg font-semibold md:text-xl ${a.text}`}>{m.value}</p>
+                            <p className="mt-0.5 text-[11px] leading-tight text-zinc-500">{m.label}</p>
+                          </div>
+                        ))}
+                      </div>
 
-                  {/* Tech Tags */}
-                  <div className="space-y-4 pt-4 border-t border-white/5">
-                    <div className="flex flex-wrap gap-2">
-                      {project.tags.map((tag, tIdx) => (
-                        <span
-                          key={tIdx}
-                          className="text-[11px] font-tech px-2.5 py-1 rounded-md bg-zinc-950 text-zinc-300 border border-white/5"
+                      <div className="mt-6 flex flex-wrap gap-1.5">
+                        {p.tags.map((t) => (
+                          <span key={t} className="rounded-md border border-white/[0.07] bg-white/[0.03] px-2 py-1 font-mono text-[11px] text-zinc-400">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="mt-auto flex flex-wrap items-center gap-4 pt-8">
+                        <Link
+                          href={`/projects/${p.id}`}
+                          className="group/link inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-zinc-950 transition-shadow hover:shadow-[0_0_30px_-6px_rgba(167,139,250,0.8)]"
                         >
-                          {tag}
+                          Read case study
+                          <ArrowUpRight className="h-4 w-4 transition-transform group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
+                        </Link>
+                        <span className="flex items-center gap-2 text-xs text-zinc-500">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> {p.status}
                         </span>
-                      ))}
+                      </div>
                     </div>
 
-                    {/* Actions Bar: Live Interactive Controls & Dossier Route */}
-                    <div className="flex items-center justify-between flex-wrap gap-3 pt-2">
-                      {project.liveUrl ? (
-                        <button
-                          onClick={() => {
-                            if (!isCardLive) toggleCardLiveView(project.id);
-                            setActiveLiveProject(project);
-                            setIframeKey((k) => k + 1);
-                          }}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-xs font-tech text-purple-300 hover:text-purple-200 transition-all font-semibold"
-                        >
-                          <Play className="w-3 h-3 fill-current text-purple-400" />
-                          <span>Full Screen Interactive View</span>
-                        </button>
-                      ) : (
-                        <div />
-                      )}
-
-                      <Link
-                        href={`/projects/${project.id}`}
-                        className="inline-flex items-center gap-2 text-xs font-tech text-purple-400 hover:text-purple-300 font-semibold group/link ml-auto"
-                      >
-                        <span>Analyze Full Architecture</span>
-                        <ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-1 transition-transform" />
-                      </Link>
+                    <div className={flip ? "lg:order-1" : ""}>
+                      <ProjectVisual id={p.id} />
                     </div>
                   </div>
-                </div>
-              </motion.div>
+                </SpotlightCard>
+              </Reveal>
             );
           })}
         </div>
-      </div>
 
-      {/* Full Screen Modal for Interactive Live Visualization Stream */}
-      <AnimatePresence>
-        {activeLiveProject && activeLiveProject.liveUrl && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md"
-            onClick={() => setActiveLiveProject(null)}
-          >
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 20 }}
-              className="relative w-full max-w-6xl h-[85vh] rounded-2xl bg-zinc-950 border border-purple-500/40 shadow-2xl shadow-purple-950/60 overflow-hidden flex flex-col"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Modal Header */}
-              <div className="flex items-center justify-between px-6 py-4 bg-zinc-900/90 border-b border-white/10 font-tech">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <div>
-                    <h4 className="text-sm font-bold text-white uppercase tracking-wider">
-                      {activeLiveProject.title}
-                    </h4>
-                    <span className="text-[11px] text-zinc-400 block">
-                      LIVE INTERACTIVE EMBEDDED DASHBOARD
+        {/* Academic & personal */}
+        <Reveal className="mb-8 mt-24 flex items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow">Academic &amp; personal</p>
+            <h3 className="mt-3 font-display text-3xl font-semibold tracking-tight text-white">More things I&apos;ve built</h3>
+          </div>
+        </Reveal>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          {SIDE_PROJECTS.map((p, i) => (
+            <Reveal key={p.id} delay={i * 0.08} className="h-full">
+              <SpotlightCard className="flex h-full flex-col p-7">
+                <div className="flex h-full flex-col">
+                  <div className="flex items-center justify-between">
+                    <span className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-violet-300">
+                      <Icon name={p.icon} className="h-5 w-5" />
                     </span>
+                    <div className="flex items-center gap-2">
+                      {p.githubUrl && (
+                        <a
+                          href={p.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="Source code"
+                          className="grid h-9 w-9 place-items-center rounded-full border border-white/10 text-zinc-400 transition-colors hover:border-violet-400/50 hover:text-white"
+                        >
+                          <Github className="h-4 w-4" />
+                        </a>
+                      )}
+                      {p.liveUrl && (
+                        <a
+                          href={p.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="Live demo"
+                          className="grid h-9 w-9 place-items-center rounded-full border border-white/10 text-zinc-400 transition-colors hover:border-violet-400/50 hover:text-white"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                  <h4 className="mt-6 font-display text-xl font-semibold text-white">{p.title}</h4>
+                  <p className="mt-3 text-sm leading-relaxed text-zinc-400">{p.description}</p>
+                  <div className="mt-auto flex flex-wrap gap-1.5 pt-6">
+                    {p.stack.map((t) => (
+                      <span key={t} className="rounded-md border border-white/[0.07] bg-white/[0.03] px-2 py-1 font-mono text-[11px] text-zinc-400">
+                        {t}
+                      </span>
+                    ))}
                   </div>
                 </div>
-
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={() => setIframeKey((prev) => prev + 1)}
-                    className="p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 transition-colors flex items-center gap-1.5 text-xs"
-                    title="Reload Dashboard"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Reload</span>
-                  </button>
-                  <a
-                    href={activeLiveProject.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-purple-950/40"
-                  >
-                    <span>Open External Window</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                  <button
-                    onClick={() => setActiveLiveProject(null)}
-                    className="p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 transition-colors"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Modal Body iframe */}
-              <div className="relative flex-grow bg-zinc-950">
-                <iframe
-                  key={iframeKey}
-                  src={activeLiveProject.liveUrl}
-                  className="w-full h-full border-0"
-                  title={`${activeLiveProject.title} Interactive Stream`}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
-
-              {/* Modal Footer */}
-              <div className="flex items-center justify-between px-6 py-3 bg-zinc-900/90 border-t border-white/10 font-tech text-xs text-zinc-400">
-                <span>Interact with charts, click bar filters, and explore 3D analytics directly.</span>
-                <Link
-                  href={`/projects/${activeLiveProject.id}`}
-                  onClick={() => setActiveLiveProject(null)}
-                  className="text-purple-400 hover:text-purple-300 font-semibold flex items-center gap-1"
-                >
-                  <span>View Full Architecture Specs</span>
-                  <Maximize2 className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              </SpotlightCard>
+            </Reveal>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
-
-

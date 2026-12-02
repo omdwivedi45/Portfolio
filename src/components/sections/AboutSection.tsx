@@ -1,140 +1,103 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { User, GraduationCap, Target, Terminal, ShieldCheck, Zap, Layers } from "lucide-react";
+import Image from "next/image";
+import { GraduationCap, MapPin, Briefcase, Mail } from "lucide-react";
 import SectionHeader from "@/components/ui/SectionHeader";
+import SpotlightCard from "@/components/ui/SpotlightCard";
+import Reveal from "@/components/ui/Reveal";
+import Icon from "@/components/ui/Icon";
 import { USER_PROFILE } from "@/data/portfolioData";
 
 export default function AboutSection() {
-  return (
-    <section
-      id="about"
-      className="py-32 relative bg-[#050505] overflow-hidden border-t border-white/5"
-    >
-      {/* Grid Pattern Mask */}
-      <div className="absolute inset-0 bg-grid-pattern opacity-25 radial-mask pointer-events-none" />
+  const { education } = USER_PROFILE;
 
-      <div className="container mx-auto px-4 sm:px-6 relative z-10">
+  return (
+    <section id="about" className="section">
+      <div className="container-x">
         <SectionHeader
-          badge="SHOWCASE // IDENTITY"
-          title="Digital"
-          highlightTitle="Profile."
-          description="Detailed overview of my analytical passion, educational background in AI & ML, and career objective."
-          accentColor="emerald"
-          statusList={[
-            { label: "Live Status", value: USER_PROFILE.statusBadge, highlight: true },
-            { label: "Location", value: USER_PROFILE.location },
-            { label: "Focus", value: "Generative AI & LLMs" },
-          ]}
+          index="01"
+          eyebrow="About"
+          title="Turning ambiguous business problems into"
+          highlight="reliable AI software."
         />
 
-        <div className="grid lg:grid-cols-12 gap-8 items-stretch">
-          {/* Bio Overview Container */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-7 flex flex-col justify-between p-8 rounded-2xl bg-zinc-900/40 border border-white/5 backdrop-blur-md hover:border-purple-500/30 transition-all duration-500 relative group overflow-hidden"
-          >
-            {/* Ambient Corner Glow */}
-            <div className="absolute -top-24 -left-24 w-48 h-48 bg-purple-600/20 blur-3xl rounded-full pointer-events-none group-hover:bg-purple-600/35 transition-all duration-500" />
-
-            <div className="space-y-6 relative z-10">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
-                  <Terminal className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold font-tech text-white">
-                    {USER_PROFILE.name}
-                  </h3>
-                  <span className="text-xs font-tech text-purple-400">
-                    SPECIALIZATION: GEN_AI_ENGINEER
-                  </span>
-                </div>
-              </div>
-
-              <div className="space-y-4 text-zinc-300 text-sm md:text-base leading-relaxed font-sans">
-                {USER_PROFILE.bio.map((paragraph, index) => (
-                  <p key={index}>{paragraph}</p>
+        <div className="grid gap-5 lg:grid-cols-12">
+          {/* Summary */}
+          <Reveal className="lg:col-span-7">
+            <SpotlightCard className="h-full p-8 md:p-10">
+              <p className="eyebrow mb-6">Professional summary</p>
+              <div className="space-y-5 text-[17px] leading-relaxed text-zinc-300">
+                {USER_PROFILE.summary.map((p, i) => (
+                  <p key={i} className={i === 0 ? "text-xl leading-relaxed text-white md:text-2xl md:leading-snug font-display" : ""}>
+                    {p}
+                  </p>
                 ))}
               </div>
-            </div>
+            </SpotlightCard>
+          </Reveal>
 
-            {/* Quick Highlights Bar */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-8 mt-8 border-t border-white/5 relative z-10 font-tech">
-              <div className="flex items-center gap-2 text-xs text-zinc-400">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span>Anthropic API & LLMs</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs text-zinc-400">
-                <Zap className="w-4 h-4 text-amber-400" />
-                <span>AI-Assisted Dev</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs text-zinc-400">
-                <Layers className="w-4 h-4 text-purple-400" />
-                <span>Python & Analytics</span>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Right Cards Stack (Education & Career Objective) */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="lg:col-span-5 grid sm:grid-cols-2 lg:grid-cols-1 gap-6"
-          >
-            {/* Education Card */}
-            <div className="p-6 rounded-2xl bg-zinc-900/40 border border-white/5 backdrop-blur-md hover:border-purple-500/30 transition-all duration-300 group relative space-y-4">
-              <div className="flex items-start justify-between">
-                <div className="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 group-hover:scale-110 transition-transform">
-                  <GraduationCap className="w-6 h-6" />
+          {/* Quick facts */}
+          <div className="grid gap-5 lg:col-span-5">
+            <Reveal delay={0.1}>
+              <SpotlightCard className="p-6">
+                <div className="flex items-center gap-4">
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-white/10">
+                    <Image src={USER_PROFILE.avatarUrl} alt={USER_PROFILE.name} fill sizes="64px" className="object-cover object-top" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-display text-lg font-semibold text-white">{USER_PROFILE.name}</p>
+                    <p className="text-sm text-violet-300">{USER_PROFILE.title}</p>
+                  </div>
                 </div>
-                <span className="text-xs font-tech px-3 py-1 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/20">
-                  {USER_PROFILE.education.period}
-                </span>
-              </div>
+                <dl className="mt-6 grid gap-3 text-sm">
+                  {[
+                    { icon: Briefcase, label: "Currently", value: `${USER_PROFILE.currentRole.title}, ${USER_PROFILE.currentRole.company}` },
+                    { icon: MapPin, label: "Based in", value: USER_PROFILE.location },
+                    { icon: Mail, label: "Email", value: USER_PROFILE.email },
+                  ].map(({ icon: I, label, value }) => (
+                    <div key={label} className="flex items-start gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3">
+                      <I className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500" />
+                      <div className="min-w-0">
+                        <dt className="text-[11px] uppercase tracking-wider text-zinc-500">{label}</dt>
+                        <dd className="truncate text-zinc-200">{value}</dd>
+                      </div>
+                    </div>
+                  ))}
+                </dl>
+              </SpotlightCard>
+            </Reveal>
 
-              <div>
-                <span className="text-[10px] font-tech text-purple-400 uppercase tracking-wider block">
-                  EDUCATION //
-                </span>
-                <h4 className="text-lg font-bold font-tech text-white">
-                  {USER_PROFILE.education.degree}
-                </h4>
-                <p className="text-xs font-semibold text-purple-300 font-tech mt-0.5">
-                  {USER_PROFILE.education.field}
-                </p>
-                <p className="text-xs text-zinc-400 mt-2 leading-relaxed">
-                  {USER_PROFILE.education.institution}
-                </p>
-              </div>
-            </div>
-
-            {/* Career Objective Card */}
-            <div className="p-6 rounded-2xl bg-zinc-900/40 border border-white/5 backdrop-blur-md hover:border-purple-500/30 transition-all duration-300 group relative space-y-3">
-              <div className="flex items-start justify-between">
-                <div className="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 group-hover:scale-110 transition-transform">
-                  <Target className="w-6 h-6" />
+            <Reveal delay={0.2}>
+              <SpotlightCard className="p-6" glow="rgba(34, 211, 238, 0.12)">
+                <div className="flex items-start gap-4">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-cyan-400/10 text-cyan-300">
+                    <GraduationCap className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-[11px] uppercase tracking-wider text-zinc-500">Education · {education.period}</p>
+                    <p className="mt-1 font-display text-base font-semibold text-white">
+                      {education.degree} — {education.field}
+                    </p>
+                    <p className="mt-1 text-sm text-zinc-400">{education.institution}</p>
+                    <span className="chip mt-3 border-cyan-400/20 bg-cyan-400/5 text-cyan-200">{education.score}</span>
+                  </div>
                 </div>
-                <span className="text-[10px] font-tech px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400 border border-white/5">
-                  VISION
-                </span>
-              </div>
+              </SpotlightCard>
+            </Reveal>
+          </div>
+        </div>
 
-              <div>
-                <span className="text-[10px] font-tech text-indigo-400 uppercase tracking-wider block">
-                  CAREER OBJECTIVE //
+        {/* Focus areas */}
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {USER_PROFILE.focusAreas.map((f, i) => (
+            <Reveal key={f.title} delay={0.08 * i}>
+              <SpotlightCard className="h-full p-6">
+                <span className="grid h-11 w-11 place-items-center rounded-xl border border-violet-400/20 bg-violet-500/10 text-violet-300 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3">
+                  <Icon name={f.icon} className="h-5 w-5" />
                 </span>
-                <p className="text-xs text-zinc-300 leading-relaxed font-sans mt-1">
-                  "{USER_PROFILE.careerObjective}"
-                </p>
-              </div>
-            </div>
-          </motion.div>
+                <h3 className="mt-5 font-display text-lg font-semibold text-white">{f.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-400">{f.description}</p>
+              </SpotlightCard>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>

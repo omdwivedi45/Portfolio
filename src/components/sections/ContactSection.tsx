@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { motion } from "framer-motion";
-import { Mail, Send, CheckCircle2, Terminal, MapPin, Phone, Linkedin, Github, Sparkles, AlertCircle, ExternalLink } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Mail, Send, CheckCircle2, MapPin, Phone, Linkedin, Github, Loader2, ExternalLink, Copy, Check } from "lucide-react";
 import SectionHeader from "@/components/ui/SectionHeader";
+import SpotlightCard from "@/components/ui/SpotlightCard";
+import Reveal from "@/components/ui/Reveal";
 import { USER_PROFILE } from "@/data/portfolioData";
 
 interface ContactFormData {
@@ -14,11 +16,22 @@ interface ContactFormData {
   message: string;
 }
 
+const gmailUrl = (d: ContactFormData) => {
+  const subject = d.subject ? `[Portfolio] ${d.subject}` : `[Portfolio] Message from ${d.name}`;
+  const body = `Name: ${d.name}\nEmail: ${d.email}\nSubject: ${d.subject || "N/A"}\n\n${d.message}`;
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(USER_PROFILE.email)}&su=${encodeURIComponent(
+    subject
+  )}&body=${encodeURIComponent(body)}`;
+};
+
+const inputCls =
+  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-sm text-white placeholder:text-zinc-600 transition-all focus:border-violet-400/60 focus:bg-white/[0.05] focus:outline-none focus:ring-4 focus:ring-violet-500/10";
+
 export default function ContactSection() {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [lastData, setLastData] = useState<ContactFormData | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const {
     register,
@@ -28,20 +41,9 @@ export default function ContactSection() {
   } = useForm<ContactFormData>();
 
   const onSubmit = async (data: ContactFormData) => {
-    setIsSubmitting(true);
-    setErrorMessage(null);
+    setSubmitting(true);
     setLastData(data);
-
-    const emailSubject = data.subject ? `[Portfolio] ${data.subject}` : `[Portfolio] Message from ${data.name}`;
-    const emailBody = `Name: ${data.name}\nEmail: ${data.email}\nSubject: ${data.subject || "N/A"}\n\nMessage Payload:\n${data.message}`;
-
-    // 1. Construct direct Gmail Web Compose URL (100% Direct Google Transmission)
-    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(USER_PROFILE.email)}&su=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
-    
-    // 2. Open Gmail Web compose in a new tab for direct user dispatch
-    window.open(gmailUrl, "_blank");
-
-    // 3. Simultaneously transmit via background server API route /api/contact
+    window.open(gmailUrl(data), "_blank");
     try {
       await fetch("/api/contact", {
         method: "POST",
@@ -49,278 +51,205 @@ export default function ContactSection() {
         body: JSON.stringify(data),
       });
     } catch (e) {
-      console.warn("Background API transmit attempt logged:", e);
+      console.warn("Contact API request failed:", e);
     }
-
-    setIsSubmitting(false);
-    setIsSubmitted(true);
+    setSubmitting(false);
+    setSubmitted(true);
     reset();
   };
 
-  const reOpenGmail = () => {
-    if (!lastData) return;
-    const emailSubject = lastData.subject ? `[Portfolio] ${lastData.subject}` : `[Portfolio] Message from ${lastData.name}`;
-    const emailBody = `Name: ${lastData.name}\nEmail: ${lastData.email}\nSubject: ${lastData.subject || "N/A"}\n\nMessage Payload:\n${lastData.message}`;
-    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(USER_PROFILE.email)}&su=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
-    window.open(gmailUrl, "_blank");
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(USER_PROFILE.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard unavailable */
+    }
   };
 
-  return (
-    <section
-      id="contact"
-      className="py-32 relative bg-[#050505] overflow-hidden border-t border-white/5"
-    >
-      {/* Grid Pattern Background */}
-      <div className="absolute inset-0 bg-grid-pattern opacity-25 radial-mask pointer-events-none" />
+  const channels = [
+    { icon: Mail, label: "Email", value: USER_PROFILE.email, href: `mailto:${USER_PROFILE.email}` },
+    { icon: Phone, label: "Phone", value: USER_PROFILE.phone, href: `tel:${USER_PROFILE.phone.replace(/\s/g, "")}` },
+    { icon: MapPin, label: "Location", value: USER_PROFILE.location },
+  ];
 
-      <div className="container mx-auto px-4 sm:px-6 relative z-10">
+  return (
+    <section id="contact" className="section overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/3 h-[500px] w-[800px] -translate-x-1/2 rounded-full bg-violet-600/10 blur-[140px]" />
+      <div className="container-x relative">
         <SectionHeader
-          badge="CONNECT // COMMUNICATION"
-          title="Digital"
-          highlightTitle="Hub."
-          description="Direct contact channels for Generative AI Engineer opportunities, AI-assisted development projects, or data analytics collaborations."
-          accentColor="pink"
-          statusList={[
-            { label: "Channel Status", value: "Open for Roles", highlight: true },
-            { label: "Direct Inbox", value: USER_PROFILE.email },
-          ]}
+          index="07"
+          eyebrow="Contact"
+          title="Let's build something"
+          highlight="intelligent."
+          description="Open to conversations about AI products, LLM applications, automation and backend engineering."
         />
 
-        <div className="grid lg:grid-cols-12 gap-12 items-start">
-          {/* Left Info Panel */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-5 p-8 rounded-2xl bg-zinc-900/40 border border-white/5 backdrop-blur-md hover:border-purple-500/30 transition-all duration-300 space-y-8"
-          >
-            <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-tech">
-                <Terminal className="w-3.5 h-3.5" />
-                <span>DIRECT_GMAIL_DISPATCH</span>
-              </div>
-              <h3 className="text-2xl font-bold font-tech text-white">
-                Let's Build Something Meaningful Together.
-              </h3>
-              <p className="text-xs md:text-sm text-zinc-400 leading-relaxed font-sans">
-                I'm actively looking for opportunities in Generative AI, AI-Assisted Development, and Data Analytics. Submitting this form opens Gmail directly to send an authentic email to <strong className="text-purple-300 font-tech">{USER_PROFILE.email}</strong>.
-              </p>
-            </div>
+        <div className="grid gap-6 lg:grid-cols-12">
+          <Reveal className="lg:col-span-5">
+            <SpotlightCard className="h-full p-8">
+              <div className="flex h-full flex-col">
+                <h3 className="font-display text-2xl font-semibold text-white">Get in touch directly</h3>
+                <p className="mt-2 text-sm text-zinc-400">I usually reply within a day.</p>
 
-            {/* Direct Contact Cards */}
-            <div className="space-y-4 font-tech text-xs">
-              <div className="flex items-center gap-4 p-4 rounded-xl bg-zinc-950/60 border border-white/5">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 shrink-0">
-                  <Mail className="w-5 h-5" />
+                <div className="mt-8 space-y-3">
+                  {channels.map(({ icon: I, label, value, href }) => {
+                    const inner = (
+                      <>
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-300">
+                          <I className="h-4 w-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[11px] uppercase tracking-wider text-zinc-500">{label}</span>
+                          <span className="block truncate text-sm text-zinc-100">{value}</span>
+                        </span>
+                      </>
+                    );
+                    const cls =
+                      "flex items-center gap-4 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3.5 transition-colors";
+                    return href ? (
+                      <a key={label} href={href} className={`${cls} hover:border-violet-400/40`}>
+                        {inner}
+                      </a>
+                    ) : (
+                      <div key={label} className={cls}>
+                        {inner}
+                      </div>
+                    );
+                  })}
                 </div>
-                <div className="overflow-hidden">
-                  <span className="text-zinc-500 block text-[10px]">REAL_GMAIL_INBOX</span>
+
+                <button
+                  onClick={copyEmail}
+                  className="mt-4 inline-flex items-center gap-2 self-start text-xs text-zinc-400 transition-colors hover:text-white"
+                >
+                  {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? "Email copied" : "Copy email address"}
+                </button>
+
+                <div className="mt-auto flex gap-3 pt-10">
                   <a
-                    href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(USER_PROFILE.email)}`}
+                    href={USER_PROFILE.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-white font-bold hover:text-purple-300 transition-colors truncate block"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-zinc-200 transition-colors hover:border-violet-400/50 hover:text-white"
                   >
-                    {USER_PROFILE.email}
+                    <Linkedin className="h-4 w-4" /> LinkedIn
                   </a>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4 p-4 rounded-xl bg-zinc-950/60 border border-white/5">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
-                  <Phone className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="text-zinc-500 block text-[10px]">PHONE_CONTACT</span>
                   <a
-                    href={`tel:${USER_PROFILE.phone}`}
-                    className="text-white font-bold hover:text-emerald-300 transition-colors"
+                    href={USER_PROFILE.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-zinc-200 transition-colors hover:border-violet-400/50 hover:text-white"
                   >
-                    {USER_PROFILE.phone}
+                    <Github className="h-4 w-4" /> GitHub
                   </a>
                 </div>
               </div>
+            </SpotlightCard>
+          </Reveal>
 
-              <div className="flex items-center gap-4 p-4 rounded-xl bg-zinc-950/60 border border-white/5">
-                <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0">
-                  <MapPin className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="text-zinc-500 block text-[10px]">LOCATION_NODE</span>
-                  <span className="text-white font-bold">{USER_PROFILE.location}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Links Bar */}
-            <div className="flex items-center gap-4 pt-2 border-t border-white/5 font-tech text-xs">
-              <a
-                href={USER_PROFILE.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-950 border border-white/10 hover:border-purple-500/40 text-zinc-300 hover:text-white transition-all"
-              >
-                <Linkedin className="w-4 h-4 text-purple-400" />
-                <span>LinkedIn</span>
-              </a>
-
-              <a
-                href={USER_PROFILE.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-950 border border-white/10 hover:border-purple-500/40 text-zinc-300 hover:text-white transition-all"
-              >
-                <Github className="w-4 h-4 text-purple-400" />
-                <span>GitHub</span>
-              </a>
-            </div>
-          </motion.div>
-
-          {/* Right Form Container */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="lg:col-span-7 p-8 rounded-2xl bg-zinc-900/40 border border-white/5 backdrop-blur-md hover:border-purple-500/30 transition-all duration-300 shadow-2xl relative"
-          >
-            {isSubmitted ? (
-              <div className="text-center py-12 space-y-6">
-                <div className="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 mx-auto">
-                  <CheckCircle2 className="w-8 h-8 animate-bounce" />
-                </div>
-                <div className="space-y-3">
-                  <h4 className="text-2xl font-bold font-tech text-white">
-                    Direct Gmail Window Triggered!
-                  </h4>
-                  <p className="text-xs md:text-sm text-zinc-300 max-w-md mx-auto font-tech leading-relaxed">
-                    Gmail has opened with your message pre-filled for <strong className="text-emerald-400 font-bold">dwivediomprakash450@gmail.com</strong>.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                  <button
-                    onClick={reOpenGmail}
-                    className="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-xs font-tech text-white font-bold flex items-center gap-2 shadow-lg shadow-purple-950/40"
+          <Reveal delay={0.1} className="lg:col-span-7">
+            <SpotlightCard className="h-full p-8">
+              <AnimatePresence mode="wait">
+                {submitted ? (
+                  <motion.div
+                    key="done"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="flex h-full flex-col items-center justify-center py-12 text-center"
                   >
-                    <ExternalLink className="w-4 h-4" />
-                    <span>Re-Open Gmail Window</span>
-                  </button>
-
-                  <button
-                    onClick={() => setIsSubmitted(false)}
-                    className="px-6 py-3 rounded-xl bg-zinc-800 text-xs font-tech text-zinc-300 hover:bg-zinc-700 border border-white/10"
-                  >
-                    Send Another Message
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                {errorMessage && (
-                  <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-tech flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span>{errorMessage}</span>
-                  </div>
-                )}
-
-                <div className="grid sm:grid-cols-2 gap-6">
-                  {/* Name Input */}
-                  <div className="space-y-2">
-                    <label className="text-xs font-tech font-semibold text-zinc-300 block">
-                      YOUR_NAME <span className="text-purple-400">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Hiring Manager / Recruiter"
-                      {...register("name", { required: "Name is required" })}
-                      className="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-white/10 text-white placeholder:text-zinc-600 focus:outline-none focus:border-purple-500/60 focus:ring-1 focus:ring-purple-500/50 text-xs font-tech transition-all"
-                    />
-                    {errors.name && (
-                      <span className="text-[10px] font-tech text-rose-400 block">
-                        {errors.name.message}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Email Input */}
-                  <div className="space-y-2">
-                    <label className="text-xs font-tech font-semibold text-zinc-300 block">
-                      SENDER_EMAIL <span className="text-purple-400">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      placeholder="e.g. recruiter@company.com"
-                      {...register("email", {
-                        required: "Email is required",
-                        pattern: {
-                          value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                          message: "Invalid email format",
-                        },
-                      })}
-                      className="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-white/10 text-white placeholder:text-zinc-600 focus:outline-none focus:border-purple-500/60 focus:ring-1 focus:ring-purple-500/50 text-xs font-tech transition-all"
-                    />
-                    {errors.email && (
-                      <span className="text-[10px] font-tech text-rose-400 block">
-                        {errors.email.message}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Subject Input */}
-                <div className="space-y-2">
-                  <label className="text-xs font-tech font-semibold text-zinc-300 block">
-                    SUBJECT // PURPOSE
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Data Analyst Role / Business Intelligence Project"
-                    {...register("subject")}
-                    className="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-white/10 text-white placeholder:text-zinc-600 focus:outline-none focus:border-purple-500/60 focus:ring-1 focus:ring-purple-500/50 text-xs font-tech transition-all"
-                  />
-                </div>
-
-                {/* Message Input */}
-                <div className="space-y-2">
-                  <label className="text-xs font-tech font-semibold text-zinc-300 block">
-                    MESSAGE_PAYLOAD <span className="text-purple-400">*</span>
-                  </label>
-                  <textarea
-                    rows={5}
-                    placeholder="Write your project details, job offer, or inquiry..."
-                    {...register("message", { required: "Message payload is required" })}
-                    className="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-white/10 text-white placeholder:text-zinc-600 focus:outline-none focus:border-purple-500/60 focus:ring-1 focus:ring-purple-500/50 text-xs font-tech transition-all resize-none"
-                  />
-                  {errors.message && (
-                    <span className="text-[10px] font-tech text-rose-400 block">
-                      {errors.message.message}
+                    <span className="grid h-16 w-16 place-items-center rounded-full bg-emerald-400/10 text-emerald-300">
+                      <CheckCircle2 className="h-8 w-8" />
                     </span>
-                  )}
-                </div>
-
-                {/* Submit Action Button */}
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-tech font-bold text-xs tracking-wider uppercase shadow-lg shadow-purple-900/30 hover:shadow-purple-600/40 hover:scale-[1.01] transition-all duration-300 disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Sparkles className="w-4 h-4 animate-spin" />
-                      <span>Opening Gmail...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send className="w-4 h-4" />
-                      <span>Send Direct Message via Gmail</span>
-                    </>
-                  )}
-                </button>
-              </form>
-            )}
-          </motion.div>
+                    <h4 className="mt-6 font-display text-2xl font-semibold text-white">Gmail is ready to send</h4>
+                    <p className="mt-2 max-w-sm text-sm text-zinc-400">
+                      A Gmail compose window opened with your message pre-filled. Hit send there and I&apos;ll get it.
+                    </p>
+                    <div className="mt-8 flex flex-wrap justify-center gap-3">
+                      <button
+                        onClick={() => lastData && window.open(gmailUrl(lastData), "_blank")}
+                        className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-zinc-950"
+                      >
+                        <ExternalLink className="h-4 w-4" /> Reopen Gmail
+                      </button>
+                      <button
+                        onClick={() => setSubmitted(false)}
+                        className="rounded-full border border-white/10 px-5 py-2.5 text-sm text-zinc-300 hover:text-white"
+                      >
+                        Send another
+                      </button>
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.form
+                    key="form"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    onSubmit={handleSubmit(onSubmit)}
+                    className="space-y-5"
+                  >
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="c-name" className="mb-2 block text-xs font-medium text-zinc-400">
+                          Name
+                        </label>
+                        <input id="c-name" placeholder="Your name" {...register("name", { required: "Please enter your name" })} className={inputCls} />
+                        {errors.name && <p className="mt-1.5 text-xs text-rose-400">{errors.name.message}</p>}
+                      </div>
+                      <div>
+                        <label htmlFor="c-email" className="mb-2 block text-xs font-medium text-zinc-400">
+                          Email
+                        </label>
+                        <input
+                          id="c-email"
+                          type="email"
+                          placeholder="you@company.com"
+                          {...register("email", {
+                            required: "Please enter your email",
+                            pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: "That email doesn't look right" },
+                          })}
+                          className={inputCls}
+                        />
+                        {errors.email && <p className="mt-1.5 text-xs text-rose-400">{errors.email.message}</p>}
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor="c-subject" className="mb-2 block text-xs font-medium text-zinc-400">
+                        Subject <span className="text-zinc-600">(optional)</span>
+                      </label>
+                      <input id="c-subject" placeholder="AI Developer role, project, collaboration…" {...register("subject")} className={inputCls} />
+                    </div>
+                    <div>
+                      <label htmlFor="c-message" className="mb-2 block text-xs font-medium text-zinc-400">
+                        Message
+                      </label>
+                      <textarea
+                        id="c-message"
+                        rows={6}
+                        placeholder="Tell me a bit about what you're working on…"
+                        {...register("message", { required: "Please write a message" })}
+                        className={`${inputCls} resize-none`}
+                      />
+                      {errors.message && <p className="mt-1.5 text-xs text-rose-400">{errors.message.message}</p>}
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-500 via-indigo-500 to-cyan-500 px-6 py-3.5 text-sm font-medium text-white shadow-[0_10px_40px_-10px_rgba(139,92,246,0.7)] transition-all hover:shadow-[0_10px_50px_-6px_rgba(139,92,246,0.9)] disabled:opacity-60"
+                    >
+                      {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
+                      {submitting ? "Opening Gmail…" : "Send message"}
+                    </button>
+                    <p className="text-center text-xs text-zinc-600">Opens Gmail with your message pre-filled.</p>
+                  </motion.form>
+                )}
+              </AnimatePresence>
+            </SpotlightCard>
+          </Reveal>
         </div>
       </div>
     </section>
