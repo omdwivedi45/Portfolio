@@ -25,8 +25,8 @@ export async function POST(req: Request) {
     const res = await fetch("https://formsubmit.co/ajax/dwivediomprakash450@gmail.com", {
       method: "POST",
       headers: {
-        "Origin": "https://portfolio-omprakash-dwivedi.vercel.app",
-        "Referer": "https://portfolio-omprakash-dwivedi.vercel.app/",
+        "Origin": "https://omprakashdwivedi.vercel.app",
+        "Referer": "https://omprakashdwivedi.vercel.app/",
       },
       body: formData,
     });
