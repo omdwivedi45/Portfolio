@@ -47,7 +47,7 @@ export const USER_PROFILE: UserProfile = {
   phone: "+91 9993330294",
   github: "https://github.com/omdwivedi45",
   linkedin: "https://www.linkedin.com/in/omprakashdwivedi45/",
-  portfolio: "https://portfolio-omprakash-dwivedi.vercel.app/",
+  portfolio: "https://omprakashdwivedi.vercel.app/",
   avatarUrl: "/assets/suit-photo.jpg",
   resumeUrl: "/assets/Omprakash_Dwivedi_AI_Developer_Resume.pdf",
   resumeFileName: "Omprakash_Dwivedi_AI_Developer_Resume.pdf",
@@ -370,7 +370,7 @@ export const SIDE_PROJECTS: SideProject[] = [
     description:
       "Responsive, SEO-optimised portfolio showcasing AI projects, case studies and technical skills, with a component-driven architecture, fast static rendering and continuous deployment on Vercel.",
     icon: "Globe",
-    liveUrl: "https://portfolio-omprakash-dwivedi.vercel.app/",
+    liveUrl: "https://omprakashdwivedi.vercel.app/",
     githubUrl: "https://github.com/omdwivedi45",
   },
 ];
